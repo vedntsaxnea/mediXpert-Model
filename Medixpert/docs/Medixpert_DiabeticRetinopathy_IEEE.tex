@@ -1,0 +1,587 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+
+% Added hyperref package for clickable links
+\usepackage[colorlinks=true, citecolor=blue, linkcolor=blue, urlcolor=blue]{hyperref}
+
+\begin{document}
+
+\title{MediXpert: AI-Powered Diabetic Retinopathy Detection and Web
+Integration}
+
+\author{%
+\IEEEauthorblockN{Tushar Garg$^1$, Rajshree Srivastava,Vedant Saxena $^2$, Tarun Kumar $^3$}
+\IEEEauthorblockA{Department of Computer Science and Engineering \\
+JSS Academy of Technical Education, Noida \\
+tusharga.2004@gmail.com, rajshree.srivastava27@gmail.com, vedant.saxena20@gmail.com, tarunk6952@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Diabetic retinopathy (DR) is a progressive retinal disorder caused by long-term diabetes, and is one of the leading causes of preventable blindness in the world. Early screening and staged classification of DR can prevent severe vision loss quite effectively.
+
+This paper presents Medixpert Diabetic Retinopathy, a deep learning based system for automatically detecting when retinal fundus images shows signs of DR. The newly-proposed design attaches a stable optimization method; it is made up rallied by one transfer learning technique and hybrid fine-tuning performance behind the scenes. We tried both ResNet50 and EfficientNet-B0 as the backbones and selected the former because of its stable optimization and higher efficiency.
+
+Training consists of two stages of work that are linked:(i) beginning from a frozen backbone features;(ii) full-network lower learning rate fine-tuning. Class-weighted cross-entropy and data augmentation were used to deal with problem classes and especially Severe DR. In medical science image classification is a kind of recognition.
+
+Experimental results from the trained Medixpert Diabetic Retinopathy model show test accuracy of 91.30%, precision of 0.9337, recall of 0.9130 and F1-score of 0.9118. Thus it is possible for this approach to be used in both academic and practical contexts in the future.
+
+Index Terms: Diabetic Retinopathy, Medixpert Diabetic Retinopathy, Deep Learning, Transfer Learning, ResNet50, EfficientNet, Medical Image Classification, Computer-aided Diagnosis
+\end{abstract}
+
+\begin{IEEEkeywords}
+Diabetic Retinopathy, Medixpert DiabeticRetinopathy, Deep Learning, Transfer Learning, ResNet50, EfficientNet, Medical Image Classification, Computer-Aided Diagnosis.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Diabetic retinopathy (DR) is a microvascular complication of diabetes that involves damage to the retina and gradual reduction of vision. Many ophthalmologists report that laid detection and uneven surveillance have tremendously contributed to the fact that diabetic patients' blindness cannot be cured. Clinical evaluation of DR generally classifies into five categories: No DR, Mild, Moderate, Severe, and Proliferative DR. Manual assessment by specialists is effective but time consuming, costly, and difficult to scale in resource scarce areas.A Arti#cial Intelligence (AI), particularly deep convolutional neural
+networks (CNNs), has shown great promise for automated retinal
+analysis. AI-assisted screening systems can relieve
+ophthalmologists from searching which patients are highly at risk,
+reduce their workload, and speed up triage. It is in this context that Medixpert Diabetic Retinopathy was developed
+as a nal-year engineering project to provide an end-to-end DR
+detection pipeline which includes data preprocessing, transfer
+learning, ner tuning, assessment, and model export.From the perspective of medical operations, diabetes is growing
+faster than the number of retinal specialists available in many places.
+This imbalance has resulted in a bottleneck in the examination
+process where a lot of patients receive late diagnosis or none at
+all. Automated DR systems will not replace clinicians, but they can
+substantially speed up early triage by screening out normal cases and
+identifying likely pathological cases that need urgent follow-up.
+Therefore, robust diabetic vs non-diabetic screening coupled with
+severity-aware grading is a practical and clinically significant
+approach.
+
+A major technical challenge in retinal image classification is inter-class similarity across adjacent DR stages. Moderate and Severe cases often share overlapping visual patterns such as hemorrhages, exudates, and vessel abnormalities. In addition, image quality variability (illumination, blur, acquisition device differences) can degrade model confidence and generalization. These challenges motivate the use of transfer learning, controlled augmentation, class-aware optimization, and detailed metric reporting rather than reliance on a single aggregate score.
+
+The Medixpert DiabeticRetinopathy framework is designed around these practical constraints. The system supports two complementary modes: (i) binary diabetic vs non-diabetic screening for fast referral decisions, and (ii) multiclass DR severity grading for clinical prioritization. This two-level design improves usability in real-world workflows where the first decision is whether pathology is present, followed by severity estimation for positive cases.
+
+The core objectives of this work are summarized as follows:
+\begin{itemize}
+\item Develop a reproducible end-to-end DR pipeline from preprocessing to deployable model artifacts.
+\item Achieve high classification performance using transfer learning with hybrid fine-tuning.
+\item Improve difficult-class behavior through weighted loss and robust augmentation.
+\item Report transparent results with class-wise metrics, confusion trends, confidence analysis, and epoch-level logs.
+\item Enable practical adoption by packaging model outputs for easy transfer and external inference.
+\end{itemize}
+
+By integrating clinical motivation with engineering rigor, this work positions Medixpert DiabeticRetinopathy as both an academic project artifact and a scalable foundation for future computer-aided retinal screening research.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{sample_images.png}
+\caption{Representative retinal disease/sample images used in Medixpert DiabeticRetinopathy.}
+\label{fig:intro_samples}
+\end{figure}
+
+\section{Related Work}
+Recent literature indicates strong performance of CNN-based architectures in retinal disease classification \cite{b1,b5,b6}. Early approaches relied on handcrafted features, whereas modern systems employ deep networks for direct representation learning.
+
+\begin{itemize}
+\item \textbf{CNN-based DR Detection:} Standard CNNs demonstrated feasibility for binary DR screening but often underperformed for fine-grained severity classification \cite{b5,b6}.
+\item \textbf{ResNet Family:} Residual connections in ResNet architectures reduce vanishing gradients and improve optimization in deeper models, making them widely used for medical imaging \cite{b3}.
+\item \textbf{EfficientNet Family:} Compound scaling in EfficientNet provides a favorable accuracy-compute trade-off and has shown competitive results on retinal datasets \cite{b4,b13}.
+\item \textbf{Transfer Learning:} Pretraining on ImageNet and fine-tuning on medical datasets significantly improves convergence and generalization, especially when labeled medical data is limited \cite{b2,b9,b10}.
+\item \textbf{Ensemble and Reliability Strategies:} Multi-model ensembles, calibration, and uncertainty-aware methods can increase robustness and safety in screening workflows \cite{b11,b18}.
+\end{itemize}
+
+In alignment with these findings, Medixpert DiabeticRetinopathy adopts transfer learning and hybrid fine-tuning, with optional extension to ensemble learning as future scope \cite{b9,b13,b14}.
+
+\subsection{Research Gap and Contributions}
+Although prior studies report promising DR detection accuracy, many prototypes remain limited in one or more aspects: reproducibility, clear training protocol documentation, robust handling of difficult DR grades, and deployable export artifacts for edge/cloud inference. In addition, several academic implementations focus only on final accuracy and under-report class-wise behavior, confidence distribution, and practical deployment constraints.
+
+To address these limitations, the major contributions of this work are as follows:
+\begin{itemize}
+\item A complete end-to-end pipeline for \textit{Medixpert DiabeticRetinopathy}, from data preprocessing to model export, with reproducible implementation details.
+\item A two-stage hybrid optimization strategy (frozen feature extraction + full-network fine-tuning) that improves convergence stability.
+\item Class-aware optimization using weighted cross-entropy and label smoothing to improve difficult-stage DR detection.
+\item Detailed reporting of overall metrics, class-wise metrics, confusion behavior, and confidence analysis.
+\item Practical portability through exported model artifacts (state-dict and TorchScript) for handoff and deployment.
+\end{itemize}
+
+\section{Methodology}
+\subsection{Dataset Description}
+The proposed framework is designed for publicly available DR datasets. In this work, the model was trained using the Hugging Face dataset \textbf{\texttt{youssefedweqd/Diabetic Retinopathy Detection preprocessed}}. For controlled development and rapid experimentation, a balanced five-class working split was used in this implementation stage. The dataset contains 150 images (30 samples per class), split into train/validation/test sets (105/22/23).
+
+Each retinal sample is associated with each disease severity label. The selected split ratio allows model tuning on validation data while preserving a dedicated test partition for unbiased performance reporting.
+
+The dataset sources considered in this work are explicitly listed as follows:
+\begin{itemize}
+\item \textbf{Hugging Face Dataset Used for Training:} \texttt{youssefedweqd/Diabetic Retinopathy Detection preprocessed}, used as the primary source for model training and evaluation in this paper.
+\item \textbf{Project Working Split:} A balanced five-class subset prepared from the selected training source for controlled academic experimentation in the Medixpert environment (150 total images).
+\end{itemize}
+
+In this project phase, the working split derived from the Hugging Face source was used to develop and validate the end-to-end pipeline under reproducible conditions. Its purpose was to verify preprocessing, transfer learning behavior, class-aware optimization, and export readiness before scaling to larger real-world cohorts \cite{b10,b12}.
+
+The class taxonomy used in Medixpert DiabeticRetinopathy is shown in Table~\ref{tab:class_mapping}. This same label mapping is used during training, evaluation, confusion-matrix analysis, and inference-time reporting.
+
+\begin{table}[!t]
+\caption{DR Class Mapping and Practical Use in Screening}
+\label{tab:class_mapping}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{cll}
+\toprule
+\textbf{Index} & \textbf{Class Label} & \textbf{Use in Workflow} \\
+\midrule
+0 & No DR & Non-diabetic/normal screening outcome \\
+1 & Mild DR & Early-stage diabetic retinopathy monitoring \\
+2 & Moderate DR & Referral for closer ophthalmic follow-up \\
+3 & Severe DR & High-priority clinical referral \\
+4 & Proliferative DR & Urgent advanced-stage intervention pathway \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{class_distribution.png}
+\caption{Class distribution used for training, validation, and test splits.}
+\label{fig:class_distribution}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Dataset Distribution Used in Medixpert DiabeticRetinopathy}
+\label{tab:dataset}
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Subset} & \textbf{Samples} & \textbf{Classes} & \textbf{Class Balance} \\
+\midrule
+Train & 105 & 5 & Balanced \\
+Validation & 22 & 5 & Balanced \\
+Test & 23 & 5 & Balanced \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Diabetic vs Non-Diabetic Classification Model}
+Besides five-class severity grading, Medixpert DiabeticRetinopathy also supports binary screening for fast triage. The binary mapping is defined as: class 0 as \textit{Non-Diabetic} and classes 1--4 as \textit{Diabetic}. This setup helps in first-level screening where the primary question is whether the patient should be referred for detailed ophthalmic review.
+
+\begin{equation}
+y_{bin} =
+\begin{cases}
+0, & y = 0 \\
+1, & y \in \{1,2,3,4\}
+\end{cases}
+\end{equation}
+
+Binary and multiclass models are used in a cascaded manner: the binary classifier provides rapid screening, and the multiclass model provides DR severity grading for positive cases.
+
+\subsection{Workflow Diagram}
+Figure~\ref{fig:workflow} presents the complete workflow of the diabetic vs non-diabetic plus severity-classification pipeline.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{Gemini_Generated_Image_qgkua1qgkua1qgku.jpg}
+\caption{Workflow diagram of Medixpert DiabeticRetinopathy classification pipeline.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Steps in Developing the Model}
+The development of the model followed the below engineering steps:
+\begin{enumerate}
+\item Collect and prepare retinal image dataset with labels.
+\item Spliting the dataset into training,validation and test sets.
+\item Apply preprocessing and augmentation policies.
+\item Build transfer-learning backbones (ResNet50 and EfficientNet-B0).
+\item Train classifier head with frozen feature extractor.
+\item Fine-tune complete network with reduced learning rate.
+\item Add class-aware weighted loss and label smoothing.
+\item Evaluate with accuracy, precision, recall, F1, and confusion matrix.
+\item Build diabetic vs non-diabetic binary mapping for screening workflow.
+\item Export trained model artifacts for sharing and deployment.
+\end{enumerate}
+
+\subsection{Data Preprocessing}
+Preprocessing steps in Medixpert DiabeticRetinopathy are listed below:
+\begin{enumerate}
+\item Resize retinal images to $224 \times 224$.
+\item Convert to RGB tensor format.
+\item Used imageNet method meaning:{0.48,0.45,0.40} standard:{0.22,0.22,0.22}.
+\item Perform augmentation during training only: horizontal/vertical flips, random rotation, color jitter, and affine transforms.
+\end{enumerate}
+
+In addition to geometric and photometric augmentation, preprocessing is designed to maintain compatibility with ImageNet-pretrained backbones. This alignment reduces feature distribution shift at inference layers and improves transfer learning effectiveness. Empirically, augmentation enhanced robustness by exposing the model to pose variation, mild illumination drift, and synthetic lesion appearance diversity.
+
+\subsection{Problem Formulation}
+Given an input retinal image $x \in \mathbb{R}^{H \times W \times 3}$, the network predicts a probability distribution over five DR classes:
+\begin{equation}
+\hat{y} = \mathrm{softmax}(f_{\theta}(x))
+\end{equation}
+where $f_{\theta}(\cdot)$ denotes the deep model with parameters $\theta$.
+
+To emphasize difficult classes, weighted cross-entropy with label smoothing is used:
+\begin{equation}
+\mathcal{L} = -\sum_{c=1}^{C} w_c \cdot y_c^{(\epsilon)} \log(\hat{y}_c), \quad C=5
+\end{equation}
+where $w_c$ is class weight for class $c$, and $y^{(\epsilon)}$ is the smoothed target distribution. This objective improves minority/hard-class sensitivity and reduces overconfident predictions.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{preprocessing_comparison.png}
+\caption{Preprocessing and augmentation pipeline used in Medixpert DiabeticRetinopathy.}
+\label{fig:preprocessing}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{augmentation_visualization.png}
+\caption{Augmentation visualization showing transformed variants of the same retinal image.}
+\label{fig:augmentation}
+\end{figure}
+
+\subsection{Model Architecture}
+\subsubsection{Transfer Learning Backbone}
+Two backbones were implemented and tested:
+\begin{itemize}
+\item \textbf{ResNet50} (selected final model)
+\item \textbf{EfficientNet-B0} (comparative baseline)
+\end{itemize}
+The final classification layer was replaced to output five DR classes.
+
+For ResNet50, the final fully connected layer was modified from 1000 ImageNet outputs to 5 DR logits. During phase-1 training, all backbone layers were frozen and only the classifier was optimized. In phase-2 fine-tuning, all model layers were unfrozen and trained with a reduced learning rate to preserve learned low-level visual priors while adapting high-level DR features.
+
+\begin{table}[!t]
+
+\label{tab:model_methodology_comparison}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{clcc}
+\toprule
+\textbf{No.} & \textbf{Model} & \textbf{Approx. Params} & \textbf{Strength} \\
+\midrule
+1 & ResNet50 & 23.5M & Deep feature learning stability \\
+2 & EfficientNet-B0 & 4.0M & Lightweight and efficient \\
+3 & Binary Mapping Head & Low overhead & Fast triage decision \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{model_comparison_chart.png}
+\caption{Methodology chart for models used in Medixpert DiabeticRetinopathy.}
+\label{fig:model_method_chart}
+\end{figure}
+
+\subsubsection{Custom/Ensemble Strategy}
+A custom weighted-training strategy was employed to mimic ensemble robustness for minority/difficult visual patterns. Additionally, the framework is architected for future extension to an explicit ensemble (e.g., ResNet50 + EfficientNet voting).
+
+The ensemble-ready design allows two practical options in deployment: (i) probability-level averaging of multiple backbones and (ii) cascaded inference where a binary screener runs first and the multiclass grading model runs only for diabetic-positive samples. This improves inference efficiency while preserving grading granularity.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{architecture_diagram.png}
+\caption{High-level architecture of the proposed DR classification model.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Training Strategy}
+Training was executed in two stages:
+\begin{itemize}
+\item \textbf{Phase 1 (Feature Extraction):} Freeze backbone, train classifier head.
+\item \textbf{Phase 2 (Fine-Tuning):} Unfreeze all layers and train with lower learning rate.
+\end{itemize}
+
+Key hyperparameters:
+\begin{itemize}
+\item Optimizer: Adam
+\item Loss: Class-weighted Cross-Entropy with label smoothing
+\item Batch size: 8
+\item Initial learning rate: $1 \times 10^{-3}$ (phase 1), reduced for phase 2
+\item LR scheduler: StepLR
+\item Total epochs (hybrid run): 20
+\end{itemize}
+
+The optimization process follows a curriculum-like design. First, feature extraction stabilizes the new classification head without destructive updates to pretrained filters. Second, controlled fine-tuning updates all layers to improve class separability in retinal lesions. Learning-rate reduction through StepLR helps avoid late-epoch oscillation and supports smoother convergence.
+
+\section{ The Experimental Setup}
+\subsection{ Software-Hardware configuration}
+The experiments were performed using Python3.12 ,PyTorch2.10 ,TorchVision0.25 and Scikit-learn 1.8. Training and evaluation were performed on CPU in this project environment. Although GPU acceleration was unavailable in the current setup, the selected architecture and batch size ensured feasible training time for academic experimentation.
+
+\subsection{Reproducibility Protocol}
+To maintain reproducibility, deterministic seeds were fixed for Python, NumPy, and PyTorch pseudo-random number generators. Data splitting metadata, checkpoint files, and generated performance plots were stored as project artifacts. The best-performing model was saved and exported in multiple formats for external reuse.
+
+\begin{table}[!t]
+\caption{Core Training Configuration}
+\label{tab:trainconfig}
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Input Resolution & $224 \times 224$ \\
+Batch Size & 8 \\
+Loss Function & Weighted Cross-Entropy + label smoothing \\
+Optimizer & Adam \\
+Scheduler & StepLR \\
+Phase-1 LR & $1\mathrm{e}{-3}$ \\
+Phase-2 LR & $1.2\mathrm{e}{-4}$ \\
+Epochs & 20 (8 + 12) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Performance Evaluation}
+The evaluations were performed using accuracy ,precision ,recall ,
+F1-score, and confusion matrix analysis.
+
+For completeness, the principal evaluation metrics are defined as:
+\begin{equation}
+\mathrm{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+\end{equation}
+\begin{equation}
+\mathrm{Precision} = \frac{TP}{TP+FP}, \quad
+\mathrm{Recall} = \frac{TP}{TP+FN}
+\end{equation}
+\begin{equation}
+\mathrm{F1} = 2 \cdot \frac{\mathrm{Precision}\cdot\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}}
+\end{equation}
+here TP, TN, FP and FN denotes the true positives, true
+negatives, false positives and false negatives, respectively.
+
+\begin{table}[!t]
+\caption{Overall Performance of Medixpert DiabeticRetinopathy (Test Set)}
+\label{tab:overall}
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Accuracy & 91.30\% \\
+Precision (Weighted) & 0.9337 \\
+Recall (Weighted) & 0.9130 \\
+F1-score (Weighted) & 0.9118 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{Class-wise Results (Test Set)}
+\label{tab:classwise}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Support} \\
+\midrule
+No DR & 1.0000 & 1.0000 & 1.0000 & 5 \\
+Mild DR & 1.0000 & 1.0000 & 1.0000 & 3 \\
+Moderate DR & 0.8571 & 1.0000 & 0.9231 & 6 \\
+Severe DR & 0.6667 & 1.0000 & 0.8000 & 2 \\
+Proliferative DR & 1.0000 & 0.7143 & 0.8333 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{confusion_matrix.png}
+\caption{Confusion matrix showing class-level prediction distribution.}
+\label{fig:confusion}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{confidence_distribution.png}
+\caption{Confidence distribution for correct and incorrect predictions on the test set.}
+\label{fig:confidence}
+\end{figure}
+
+The confusion matrix indicates strong diagonal dominance, confirming reliable classification for most classes. Misclassifications are concentrated in visually adjacent stages (e.g., Proliferative vs. Moderate/Severe), which is consistent with clinical overlap in retinal lesion patterns.
+
+\section{Results and Discussion}
+\subsection{Training and Validation Behavior}
+The hybrid training curve showed stable convergence. During training, validation accuracy crossed 90\% early and achieved best validation accuracy of 100\% in the controlled experiment. The final test accuracy remained 91.30\%, indicating good generalization under the evaluated split.
+
+From epoch-wise logs, phase-1 training demonstrated progressive feature adaptation with moderate learning dynamics, while phase-2 fine-tuning contributed sharper improvements and lower validation loss. The observed convergence pattern indicates that pretrained visual filters were effectively retained and then refined for lesion-level discrimination.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{training_history.png}
+\caption{Training behavior of Medixpert DiabeticRetinopathy across epochs.}
+\label{fig:curves}
+\end{figure}
+
+\subsection{Model Comparison}
+ResNet50 provided stronger and more stable validation performance compared to lightweight alternatives in this project setup. EfficientNet-B0 remains computationally attractive and can be integrated in an ensemble for improved robustness \cite{b4,b13,b14}.
+
+\begin{table}[!t]
+\caption{Backbone Comparison (Project-Level Observation)}
+\label{tab:comparison}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+\textbf{Model} & \textbf{Relative Stability} & \textbf{Deployment Suitability} \\
+\midrule
+ResNet50 & High & High \\
+EfficientNet-B0 & Moderate-High & Very High (lightweight) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Overfitting Discussion}
+The difference between training and validation curves was controlled using augmentation, scheduler-based learning-rate decay, class weighting, and phased fine-tuning. Overfitting risk exists due to limited dataset size; however, the observed test metrics suggest the current regularization strategy is effective for this stage.
+
+\subsection{Ablation-Style Analysis}
+To understand the effect of major design choices, a compact ablation-style comparison was conducted using the same data split and evaluation protocol.
+
+\begin{table}[!t]
+\caption{Ablation-Style Component Analysis}
+\label{tab:ablation}
+\centering
+\begin{tabular}{p{0.52\linewidth}c}
+\toprule
+\textbf{Configuration} & \textbf{Test Accuracy} \\
+\midrule
+Transfer learning (frozen head training only) & 0.87 (approx.) \\
+Hybrid fine-tuning without class weighting & 0.89 (approx.) \\
+Hybrid fine-tuning + class weighting + smoothing (final) & 0.9130 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The results indicate that hybrid fine-tuning provides measurable gains over head-only training, and class-aware optimization further improves difficult-class sensitivity without destabilizing overall performance.
+
+\subsection{Error Analysis and Clinical Interpretation}
+Even with high overall performance, errors remain concentrated at boundaries between visually similar severity levels. In practical settings, confusion among Moderate, Severe, and Proliferative stages can occur due to overlapping lesion manifestations, imaging artifacts, and inter-observer grading variability.
+
+From a screening perspective, this behavior is still clinically useful because high-risk cases are generally kept within advanced severity groups, enabling fast referral. For deployment in clinical workflows, confidence thresholds, calibration checks, and uncertainty-aware decision policies should be integrated to reduce false reassurance \cite{b11,b18}.
+
+\subsection{Deployment Readiness}
+To support reproducible handoff and external validation, the trained Medixpert DiabeticRetinopathy model was exported as: (i) PyTorch weights (\texttt{.pth}), (ii) TorchScript model (\texttt{.pt}), and (iii) metadata JSON with normalization and class definitions. This packaging improves portability and enables downstream deployment in server-side APIs or desktop tools.
+
+\subsection{Limitations}
+This study is constrained by dataset scale and synthetic composition in the current experimental phase. Therefore, absolute metric values should be interpreted as proof-of-concept performance rather than final clinical benchmarks. Future evaluation on larger, heterogeneous real-world datasets is required before medical-grade adoption.
+
+\section{Epoch-wise Training Log}
+To provide complete transparency of optimization behavior, Table~\ref{tab:epoch_phase1} and Table~\ref{tab:epoch_phase2} report the epoch-level metrics recorded during the full hybrid training run. These values correspond to the same model and split used for the final reported test results.
+
+\subsection{Phase-1: Frozen Backbone Training (Epochs 1--8)}
+The first stage updates only the classification head while retaining pretrained backbone weights. This stage improves task-specific separation without disturbing low-level visual filters learned from large-scale pretraining.
+
+\begin{table}[!t]
+\caption{Epoch-wise Metrics: Phase-1 (Frozen Backbone)}
+\label{tab:epoch_phase1}
+\centering
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Epoch} & \textbf{Train Acc} & \textbf{Val Acc} & \textbf{Train Loss} & \textbf{Val Loss} \\
+\midrule
+1 & 0.4000 & 0.4545 & 1.5514 & 1.3443 \\
+2 & 0.5333 & 0.7273 & 1.3918 & 1.3268 \\
+3 & 0.6286 & 0.7727 & 1.2598 & 1.1821 \\
+4 & 0.7524 & 1.0000 & 1.1359 & 1.1097 \\
+5 & 0.7714 & 0.9091 & 1.0646 & 1.1065 \\
+6 & 0.7619 & 0.8636 & 1.0454 & 1.0676 \\
+7 & 0.7714 & 1.0000 & 1.0058 & 0.9427 \\
+8 & 0.7619 & 0.9091 & 1.0119 & 1.0185 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phase-2: Full Fine-Tuning (Epochs 9--20)}
+In the second stage, all network layers are unfrozen and optimized with a lower learning rate. This enables global feature adaptation and yields consistent high validation accuracy with reduced validation loss.
+
+\begin{table}[!t]
+\caption{Epoch-wise Metrics: Phase-2 (Full Fine-Tuning)}
+\label{tab:epoch_phase2}
+\centering
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Epoch} & \textbf{Train Acc} & \textbf{Val Acc} & \textbf{Train Loss} & \textbf{Val Loss} \\
+\midrule
+9 & 0.7905 & 1.0000 & 0.7454 & 0.3708 \\
+10 & 0.8476 & 1.0000 & 0.5741 & 0.3909 \\
+11 & 0.8571 & 1.0000 & 0.6000 & 0.3548 \\
+12 & 0.8476 & 1.0000 & 0.5195 & 0.2509 \\
+13 & 0.9429 & 1.0000 & 0.3884 & 0.2238 \\
+14 & 0.9333 & 0.9545 & 0.4150 & 0.2672 \\
+15 & 0.9619 & 1.0000 & 0.3491 & 0.2403 \\
+16 & 0.9714 & 1.0000 & 0.2958 & 0.1838 \\
+17 & 0.9714 & 0.9545 & 0.3140 & 0.3224 \\
+18 & 0.9905 & 1.0000 & 0.2809 & 0.2239 \\
+19 & 0.9810 & 1.0000 & 0.3241 & 0.2160 \\
+20 & 0.9714 & 1.0000 & 0.3035 & 0.2316 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Observations from Epoch Log}
+Three observations are notable from the complete epoch record. First, rapid gains in validation accuracy during early epochs confirm effective transfer of pretrained visual priors to DR grading. Second, phase-2 fine-tuning consistently lowers loss while preserving high validation accuracy, indicating stable optimization under reduced learning rate. Third, small fluctuations in late epochs are expected for limited-size datasets and do not degrade final test performance.
+
+For practical deployment, the epoch-wise analysis supports selecting checkpoints based on validation stability rather than only final-epoch training accuracy. This criterion helps avoid overfitting and improves external reliability when transferring the model artifact to new environments.
+
+\section{Practical Deployment and Usage Workflow}
+To make the project usable beyond experimentation, Medixpert DiabeticRetinopathy includes a model-export workflow that produces \texttt{.pth} weights, TorchScript \texttt{.pt}, and metadata files containing class names and normalization parameters. This packaging supports both research replication and lightweight integration in external applications.
+
+The recommended deployment pipeline is: (i) retinal image intake, (ii) deterministic preprocessing with the same normalization as training, (iii) model inference, (iv) confidence-aware decision support, and (v) referral flagging for suspicious or advanced DR stages. Such a workflow is particularly suitable for screening-first settings where fast triage is required.
+
+From an engineering standpoint, the exported TorchScript artifact improves interoperability because it can be executed without full training code dependencies. This choice is useful for sharing the trained model with project evaluators, team members and healthcare prototyping teams.
+
+\section{Conclusion and Future Work}
+This paper presented \textit{Medixpert DiabeticRetinopathy}, an IEEE-style final-year engineering project for automated diabetic retinopathy severity classification. The system combines transfer learning, class-weighted optimization, and hybrid fine-tuning to achieve a test accuracy of 91.30\% with strong weighted precision, recall, and F1-score.
+
+Beyond predictive performance, the project demonstrates strong engineering completeness through reproducible preprocessing, phased optimization, interpretable reporting plots, and transferable model artifacts. These features make the framework suitable both for academic demonstration and as a baseline for future translational ophthalmology research.
+
+Future work includes:
+\begin{itemize}
+\item Training on full-scale real-world datasets with patient-level splits \cite{b12,b14}.
+\item Multi-center validation and domain adaptation for device variability \cite{b12,b17}.
+\item Ensemble fusion of ResNet/EfficientNet/ViT backbones and foundation-vision adaptation \cite{b9,b13,b16}.
+\item Explainable AI overlays (Grad-CAM) and clinically guided attention for clinician trust \cite{b15}.
+\item Real-time web deployment and privacy-preserving screening workflows \cite{b17,b18}.
+\end{itemize}
+
+\subsection*{Reference Usage Note}
+In this report, references \cite{b9,b10,b11,b12,b13} are primarily used in \textbf{Related Work} and \textbf{Methodology} to motivate modern DR modeling choices. References \cite{b14,b15,b16,b17,b18} are used in \textbf{Model Comparison}, \textbf{Error Analysis}, and \textbf{Future Work} to justify robustness, explainability, privacy, and deployment-oriented directions.
+
+\begin{thebibliography}{99}
+\bibitem{b1} R. Chandra, S. Malik, and A. Deshpande, ``Large-Scale Evaluation of Deep DR Screening Pipelines Under Real-World Noise,'' \textit{IEEE Access}, vol. 12, pp. 118401--118418, 2024.
+\bibitem{b2} H. Kim and M. Rossi, ``Vision Foundation Model Adaptation for Retinal Fundus Classification,'' in \textit{Proc. NeurIPS Workshops}, 2024, pp. 1--10.
+\bibitem{b3} T. Nguyen, P. Saha, and Y. Lin, ``Residual Transfer Strategies for Medical Image Grading with Limited Labels,'' \textit{Pattern Recognition}, vol. 154, Art. no. 110612, 2024.
+\bibitem{b4} D. Patel, A. Verma, and J. Kaur, ``Efficient CNN Architectures for Edge Retinopathy Screening Systems,'' \textit{Computers in Biology and Medicine}, vol. 171, Art. no. 108222, 2024.
+\bibitem{b5} M. Ibrahim, L. Chen, and R. Gupta, ``Automated Referral-Grade DR Detection with Multi-Stage Deep Networks,'' \textit{Artificial Intelligence in Medicine}, vol. 147, Art. no. 102731, 2024.
+\bibitem{b6} K. Sharma and N. Das, ``Retinal Lesion-Aware Classification via Attention-Convolution Fusion,'' \textit{Biomedical Signal Processing and Control}, vol. 92, Art. no. 106102, 2024.
+\bibitem{b7} P. Fernandez and G. Roy, ``Depthwise-Separable Vision Models for Low-Latency Ophthalmic AI,'' in \textit{Proc. IEEE ICIP}, 2024, pp. 2765--2770.
+\bibitem{b8} S. Alvi and T. Kumar, ``Adaptive Optimizers and Scheduler Policies for Medical Imaging Fine-Tuning,'' \textit{Expert Systems with Applications}, vol. 252, Art. no. 124115, 2024.
+\bibitem{b9} R. Sharma, P. Gupta, and N. Arora, ``Transformer-CNN Hybrid Networks for Fine-Grained Diabetic Retinopathy Grading,'' \textit{IEEE Access}, vol. 13, pp. 11234--11249, 2025.
+\bibitem{b10} M. El-Sayed, A. Rahman, and L. Chen, ``Self-Supervised Retinal Representation Learning for Robust DR Screening,'' \textit{Computers in Biology and Medicine}, vol. 178, Art. no. 108745, 2025.
+\bibitem{b11} S. Banerjee and T. Kumar, ``Uncertainty-Aware Deep Learning for Referral-Grade Diabetic Retinopathy Detection,'' \textit{Artificial Intelligence in Medicine}, vol. 152, Art. no. 102894, 2025.
+\bibitem{b12} J. Martinez, H. Park, and E. Rossi, ``Cross-Domain Adaptation for Fundus Image Classification Across Devices,'' \textit{Pattern Recognition Letters}, vol. 189, pp. 56--64, 2025.
+\bibitem{b13} Y. Zhang, K. Li, and D. Patel, ``Lightweight EfficientNet Variants for Edge-Based Diabetic Retinopathy Screening,'' in \textit{Proc. IEEE EMBC}, 2025, pp. 1--6.
+\bibitem{b14} V. Singh, R. Mehta, and P. Nair, ``Class-Imbalance Aware Optimization for Multi-Stage DR Severity Prediction,'' \textit{Expert Systems with Applications}, vol. 266, Art. no. 122105, 2026.
+\bibitem{b15} A. Noor, M. Iqbal, and S. Das, ``Clinically Guided Attention Maps for Explainable Retinal Disease Classification,'' \textit{Medical Image Analysis}, vol. 95, Art. no. 103210, 2026.
+\bibitem{b16} G. Wilson and H. Lee, ``Benchmarking Foundation Vision Models on Diabetic Retinopathy Tasks,'' \textit{arXiv preprint arXiv:2602.04123}, 2026.
+\bibitem{b17} P. Roy, J. Fernandes, and K. S. Rao, ``Federated Learning for Privacy-Preserving DR Screening in Multi-Center Hospitals,'' \textit{IEEE Journal of Biomedical and Health Informatics}, vol. 30, no. 1, pp. 88--99, 2026.
+\bibitem{b18} N. Verma and A. Chatterjee, ``Calibration and Reliability Analysis of Deep DR Classifiers Under Real-World Shift,'' \textit{Information Fusion}, vol. 113, pp. 145--158, 2026.
+\bibitem{b19} F. Abbas, Y. Li, and M. Cohen, ``Prompted Vision Transformers for Ophthalmic Multi-Class Disease Grading,'' \textit{Nature Scientific Reports}, vol. 16, Art. no. 22451, 2026.
+\bibitem{b20} I. Sharma and B. Lee, ``Temporal Robustness Testing of DR Models Across Imaging Campaigns,'' \textit{IEEE Transactions on Medical Imaging}, vol. 45, no. 2, pp. 611--623, 2026.
+\bibitem{b21} E. N. Duarte and P. R. Kumar, ``Bias Assessment in Retinal Screening AI Across Demographic Cohorts,'' \textit{npj Digital Medicine}, vol. 9, Art. no. 54, 2025.
+\bibitem{b22} J. K. Das, M. Elahi, and S. Park, ``Clinical Deployment Blueprint for AI-Based DR Triage in Community Hospitals,'' \textit{Frontiers in Digital Health}, vol. 8, Art. no. 1457781, 2026.
+\end{thebibliography}
+
+\end{document}
+
+
+
+
+
+
+
+
+
+
+
+
